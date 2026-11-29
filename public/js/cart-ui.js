@@ -9,16 +9,12 @@ const cartPanel = document.getElementById("cart-panel");
 const cartOverlay = document.getElementById("cart-overlay");
 
 function renderCart() {
-  const cart = getCart();
-  const ids = Object.keys(cart).filter(id => cart[id] > 0);
+  const items = getCartItems();
   cartItemsEl.replaceChildren();
   let total = 0;
   let count = 0;
 
-  ids.forEach(id => {
-    const p = PRODUCTS.find(x => String(x.id) === id);
-    if (!p) return;
-    const qty = cart[id];
+  items.forEach(({ key, product: p, qty, size }) => {
     total += p.price * qty;
     count += qty;
     const row = cartRowTemplate.content.firstElementChild.cloneNode(true);
@@ -26,10 +22,14 @@ function renderCart() {
     image.src = p.image;
     image.alt = p.name;
     row.querySelector("[data-cart-name]").textContent = p.name;
+    row.querySelector("[data-cart-size]").textContent = size === null
+      ? "Sin talla. Retira este par y vuelve a agregarlo con talla."
+      : `Talla ${size} MX`;
     row.querySelector("[data-cart-quantity]").textContent = ` ${qty} `;
     row.querySelector("[data-cart-subtotal]").textContent = formatMXN(p.price * qty);
     row.querySelectorAll("button[data-action]").forEach(button => {
-      button.dataset.id = id;
+      button.dataset.key = key;
+      button.disabled = size === null && button.dataset.action === "inc";
     });
     cartItemsEl.appendChild(row);
   });
@@ -47,7 +47,7 @@ function renderCart() {
 cartItemsEl.addEventListener("click", e => {
   const btn = e.target.closest("button[data-action]");
   if (!btn) return;
-  updateCartQty(btn.dataset.id, btn.dataset.action === "inc" ? 1 : -1);
+  updateCartQty(btn.dataset.key, btn.dataset.action === "inc" ? 1 : -1);
   renderCart();
 });
 

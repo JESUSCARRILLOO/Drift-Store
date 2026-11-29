@@ -27,9 +27,9 @@
 - Cuando quieras cobrar de verdad, activa tu cuenta de Stripe (datos bancarios) y cambia la clave por la de **modo producción** (`sk_live_...`) en Vercel.
 
 ## Cómo editar el catálogo
-- Cambia productos, nombres y precios en `public/products.js`.
+- Cambia productos, nombres y precios en `public/js/products.js`.
 - Actualiza también los mismos precios en `api/create-checkout-session.js` (por seguridad, el precio de cobro se define ahí, no en el navegador).
-- Cambia colores/fuentes en `public/style.css`.
+- Cambia colores/fuentes en `public/css/style.css`.
 
 ## ¿Por qué no se puede publicar directo como "artifact"?
 Los pagos reales con Stripe necesitan una clave secreta que **nunca** debe estar en el navegador — por eso se necesita este pequeño backend (`api/`), y por eso Vercel (que sí soporta backend gratis) es la opción, en vez de un simple archivo HTML suelto.

@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DRIFT — Detalle de producto</title>
-<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="product-page">
 
@@ -43,6 +43,15 @@
       <span id="account-label">Cuenta</span>
     </button>
   </div>
+<div id="product-toast" class="product-toast" aria-hidden="true">
+  <img class="product-toast-image" alt="" width="56" height="56">
+  <div>
+    <strong>Producto agregado</strong>
+    <p class="product-toast-name"></p>
+    <p class="product-toast-detail"></p>
+  </div>
+</div>
+<p id="product-toast-status" class="visually-hidden" role="status"></p>
 </header>
 
 <main class="product-detail">
@@ -120,7 +129,6 @@
         </div>
         <button id="add-detail-btn" class="btn-primary" disabled>Añadir al carrito</button>
       </div>
-      <p id="size-msg" class="checkout-msg" role="status"></p>
     </div>
   </div>
   <section class="detail-recommendations" aria-labelledby="recommendations-title">
@@ -150,6 +158,7 @@
     <img class="cart-item-img" />
     <div class="cart-item-info">
       <span data-cart-name></span>
+      <span class="cart-item-size" data-cart-size></span>
       <div class="qty-controls">
         <button data-action="dec">−</button>
         <span data-cart-quantity></span>
@@ -170,13 +179,14 @@
     <button type="button" class="tab-btn active" data-tab="login" aria-pressed="true">Iniciar sesión</button>
     <button type="button" class="tab-btn" data-tab="register" aria-pressed="false">Registrarse</button>
   </div>
-  <form id="login-form" class="auth-form">
+  <form id="login-form" class="auth-form" method="post">
     <label>Correo electrónico<input id="login-email" name="login-email" type="email" autocomplete="username" required autofocus></label>
     <label>Contraseña<input id="login-password" name="login-password" type="password" autocomplete="current-password" required></label>
     <p id="login-msg" class="auth-msg" role="status"></p>
-    <button type="submit" class="btn-primary">Entrar</button>
+    <button type="submit" class="btn-primary" disabled>Entrar</button>
+    <a class="auth-link" href="account-recovery.html">¿Olvidaste tu contraseña?</a>
   </form>
-  <form id="register-form" class="auth-form hidden">
+  <form id="register-form" class="auth-form hidden" method="post">
     <fieldset>
       <legend>Datos de la cuenta</legend>
       <div class="auth-grid">
@@ -241,17 +251,26 @@
         </label>
       </div>
     </fieldset>
-    <p class="auth-note">Registro de prueba. Usa datos ficticios, ya que se guardan en este navegador.</p>
+    <p id="register-demo-note" class="auth-note" hidden>Registro de prueba. Usa datos ficticios, ya que se guardan en este navegador.</p>
     <p id="register-msg" class="auth-msg" role="status"></p>
-    <button type="submit" class="btn-primary">Crear cuenta</button>
+    <button type="submit" class="btn-primary" disabled>Crear cuenta</button>
   </form>
+  <div id="account-menu" class="auth-form hidden">
+    <p id="account-greeting"></p>
+    <a class="btn-primary" href="orders.html">Mis pedidos</a>
+    <button type="button" id="account-sign-out" class="account-sign-out">Cerrar sesión</button>
+    <p id="account-message" class="auth-msg" role="status"></p>
+  </div>
 </dialog>
 
-<script src="products.js"></script>
-<script src="cart-store.js"></script>
-<script src="cart-ui.js"></script>
-<script src="script.js"></script>
-<script src="product.js"></script>
-<script src="auth.js"></script>
+
+<script src="js/products.js"></script>
+<script src="js/cart-store.js"></script>
+<script src="js/cart-ui.js"></script>
+<script src="js/script.js"></script>
+<script src="js/product.js?v=3"></script>
+<script src="js/store-demo.js"></script>
+<script src="js/store-api.js"></script>
+<script src="js/auth.js"></script>
 </body>
 </html>

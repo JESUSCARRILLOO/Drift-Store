@@ -1,7 +1,7 @@
 const Stripe = require("stripe");
 const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 
-const PRODUCTS = require("../public/products.js");
+const PRODUCTS = require("../public/js/products.js");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
@@ -12,13 +12,14 @@ module.exports = async (req, res) => {
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "Carrito vacío" });
     }
-    const line_items = items.map(({ id, qty }) => {
+    const line_items = items.map(({ id, qty, size }) => {
       const product = PRODUCTS.find(p => String(p.id) === String(id));
-      if (!product || !Number.isSafeInteger(qty) || qty < 1) return null;
+      if (!product?.sizes?.some(option => String(option) === String(size))
+        || !Number.isSafeInteger(qty) || qty < 1) return null;
       return {
         price_data: {
           currency: "mxn",
-          product_data: { name: product.name },
+          product_data: { name: `${product.name} - Talla ${size} MX` },
           unit_amount: Math.round(product.price * 100),
         },
         quantity: qty,

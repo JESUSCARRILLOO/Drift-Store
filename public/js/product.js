@@ -1,3 +1,8 @@
+if (window.location.hash === "#size-label") {
+  window.history.replaceState(window.history.state, "", window.location.href.split("#")[0]);
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
 const params = new URLSearchParams(window.location.search);
 const productId = Number(params.get("id"));
 const product = PRODUCTS.find(p => p.id === productId);
@@ -98,7 +103,9 @@ if (!product) {
 
   const sizeButtons = document.querySelectorAll(".size-btn");
   const addBtn = document.getElementById("add-detail-btn");
-  const sizeMsg = document.getElementById("size-msg");
+  const toast = document.getElementById("product-toast");
+  const toastStatus = document.getElementById("product-toast-status");
+  let toastTimer;
   const quantityOutput = document.getElementById("detail-quantity");
   const minusBtn = document.getElementById("quantity-minus");
 
@@ -106,7 +113,6 @@ if (!product) {
     quantity = Math.max(1, quantity + delta);
     quantityOutput.value = quantity;
     minusBtn.disabled = quantity === 1;
-    sizeMsg.textContent = "";
   }
 
   minusBtn.addEventListener("click", () => changeQuantity(-1));
@@ -117,13 +123,22 @@ if (!product) {
       selectedSize = selectedSize === btn.dataset.size ? null : btn.dataset.size;
       sizeButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.size === selectedSize)));
       addBtn.disabled = selectedSize === null;
-      sizeMsg.textContent = "";
     });
   });
 
   addBtn.addEventListener("click", () => {
-    addToCart(product.id, quantity);
-    sizeMsg.textContent = `${quantity} ${quantity === 1 ? "par añadido" : "pares añadidos"} al carrito · Talla ${selectedSize} MX`;
+    if (!addToCart(product.id, selectedSize, quantity)) return;
+    const detail = `Talla ${selectedSize} MX · ${quantity} ${quantity === 1 ? "par" : "pares"}`;
+    toast.querySelector("img").src = product.image;
+    toast.querySelector(".product-toast-name").textContent = product.name;
+    toast.querySelector(".product-toast-detail").textContent = detail;
+    toastStatus.textContent = `Producto agregado. ${product.name}. ${detail}.`;
+    toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("is-visible");
+      toastStatus.textContent = "";
+    }, 2800);
     renderCart();
   });
 }

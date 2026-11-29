@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pagar · DRIFT</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="checkout.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/checkout.css">
 </head>
 <body>
   <header class="checkout-header"><a href="index.html" aria-label="DRIFT, inicio">DRIFT</a></header>
@@ -23,20 +23,22 @@
           <div class="checkout-total"><dt>Total</dt><dd id="checkout-total"></dd></div>
         </dl>
       </section>
-      <form class="checkout-card" id="checkout-form">
+      <form class="checkout-card" id="checkout-form" method="post">
         <fieldset>
           <legend>Método de pago</legend>
           <label class="checkout-option"><input type="radio" name="method" value="card" checked> <span>Tarjeta de crédito o débito<small>Stripe</small></span></label>
           <label class="checkout-option"><input type="radio" name="method" value="mercadopago" disabled> <span>Mercado Pago<small>Próximamente</small></span></label>
           <label class="checkout-option"><input type="radio" name="method" value="paypal" disabled> <span>PayPal<small>Próximamente</small></span></label>
         </fieldset>
-        <button class="btn-primary" id="checkout-continue" type="submit">Continuar al pago</button>
+        <button class="btn-primary" id="checkout-continue" type="submit" disabled>Continuar al pago</button>
         <p id="checkout-status" role="status"></p>
+        <a class="checkout-back" id="checkout-sign-in" href="index.html?cuenta=pago" hidden>Iniciar sesión o crear cuenta</a>
       </form>
     </div>
   </main>
-  <script src="products.js" defer></script>
-  <script src="cart-store.js" defer></script>
-  <script src="checkout.js" defer></script>
+  <script src="js/products.js" defer></script>
+  <script src="js/cart-store.js" defer></script>
+  <script src="js/store-api.js" defer></script>
+  <script src="js/checkout.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Recuperar contraseña · DRIFT</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+  <header class="account-header">
+    <a class="logo" href="index.html" aria-label="DRIFT, inicio">DRIFT<span class="logo-mark" aria-hidden="true">.</span></a>
+    <a class="service-link" href="index.html?cuenta=entrar">Iniciar sesión</a>
+  </header>
+  <main class="service-main recovery-main">
+    <h1 id="recovery-title">Recuperar contraseña</h1>
+    <div class="service-card">
+      <form class="auth-form" id="recovery-request" method="post">
+        <p id="recovery-instructions">Escribe el correo de tu cuenta para solicitar un enlace de recuperación.</p>
+        <label>Correo electrónico<input type="email" name="email" autocomplete="email" required></label>
+        <button class="btn-primary" type="submit" disabled>Solicitar enlace</button>
+      </form>
+      <form class="auth-form hidden" id="recovery-reset" method="post">
+        <label>Nueva contraseña<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirma tu contraseña<input type="password" name="confirmation" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn-primary" type="submit" disabled>Guardar contraseña</button>
+      </form>
+      <p class="service-message" id="recovery-status" role="status"></p>
+      <a class="service-link service-action" id="recovery-preview" hidden>Abrir enlace de prueba</a>
+      <a class="service-link service-action" id="recovery-login" href="index.html?cuenta=entrar" hidden>Volver a iniciar sesión</a>
+      <a class="service-link service-action" id="recovery-retry" href="account-recovery.html" hidden>Solicitar un enlace nuevo</a>
+    </div>
+  </main>
+  <script src="js/store-demo.js" defer></script>
+  <script src="js/store-api.js" defer></script>
+  <script src="js/account-recovery.js" defer></script>
+</body>
+</html>

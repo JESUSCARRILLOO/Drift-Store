@@ -138,7 +138,7 @@ const PRODUCTS = [
     description: "Un clásico urbano con puntera shell toe, las tres franjas y suela de goma.",
     sizes: [25,26,27,28,29,30] },
 
-  { id: 13, name: "adidas Samba OG Hombre", brand: "adidas", category: "hombre", price: 2299.00,
+  { id: 13, name: "adidas Samba OG Hombre", brand: "adidas", category: "hombre", price: 1899.00, onSale: true, originalPrice: 2299.00,
     image: "images/Adidas-Samba-OG-Hombre-Dpstreet.jpg",
     images: dpstreetGallery("Adidas-Samba-OG-Hombre-Dpstreet", 7),
     description: "Silueta clásica de inspiración futbolera con perfil bajo y suela gum para uso urbano.",
@@ -162,7 +162,7 @@ const PRODUCTS = [
     description: "Silueta retro running con detalles técnicos y amortiguación GEL para una pisada cómoda.",
     sizes: [25,26,27,28,29,30] },
 
-  { id: 17, name: "ASICS Gel-NYC Hombre", brand: "Asics", category: "hombre", price: 3199.00,
+  { id: 17, name: "ASICS Gel-NYC Hombre", brand: "Asics", category: "hombre", price: 2599.00, onSale: true, originalPrice: 3199.00,
     image: "images/Asics-Gel-NYC-Hombre-Dpstreet.jpg",
     images: dpstreetGallery("Asics-Gel-NYC-Hombre-Dpstreet", 5),
     description: "Un diseño urbano que combina referencias retro running con capas de materiales y amortiguación GEL.",
@@ -198,13 +198,13 @@ const PRODUCTS = [
     description: "Un icono de inspiración futbolera con exterior de piel, detalles de gamuza y suela de caucho natural.",
     sizes: [22,23,24,25,26] },
 
-  { id: 23, name: "adidas Superstar II Mujer", brand: "adidas", category: "mujer", price: 2299.00,
+  { id: 23, name: "adidas Superstar II Mujer", brand: "adidas", category: "mujer", price: 1799.00, onSale: true, originalPrice: 2299.00,
     image: "images/Adidas-Superstar-II-Mujer-Dpstreet.jpg",
     images: dpstreetGallery("Adidas-Superstar-II-Mujer-Dpstreet", 7),
     description: "La clásica punta shell toe y su silueta renovada llevan un referente del basquetbol al estilo urbano.",
     sizes: [22,23,24,25,26] },
 
-  { id: 24, name: "Vans Hylane Mujer", brand: "Vans", category: "mujer", price: 1899.00,
+  { id: 24, name: "Vans Hylane Mujer", brand: "Vans", category: "mujer", price: 1499.00, onSale: true, originalPrice: 1899.00,
     image: "images/Vans-Hylane-Mujer-Dpstreet.jpg",
     images: dpstreetGallery("Vans-Hylane-Mujer-Dpstreet", 7),
     description: "Un diseño retro de skate con lengüeta acolchada, banda lateral destacada y suela waffle.",
@@ -234,7 +234,7 @@ const PRODUCTS = [
     description: "Inspirado en el automovilismo, combina un perfil estilizado, parte superior de piel y suela de goma.",
     sizes: [22,23,24,25,26] },
 
-  { id: 29, name: "Puma Palermo Mujer", brand: "Puma", category: "mujer", price: 1999.00,
+  { id: 29, name: "Puma Palermo Mujer", brand: "Puma", category: "mujer", price: 1699.00, onSale: true, originalPrice: 1999.00,
     image: "images/Puma-Palermo-Mujer-Dpstreet.jpg",
     images: dpstreetGallery("Puma-Palermo-Mujer-Dpstreet", 7),
     description: "Un clásico de inspiración futbolera con puntera en T y detalles de gamuza para un look casual.",
