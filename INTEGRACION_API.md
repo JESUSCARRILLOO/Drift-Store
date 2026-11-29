@@ -4,7 +4,7 @@ La web arranca en modo de demostración. Para probarla, sirve la carpeta `public
 
 ## Activar la conexión
 
-Sirve la API bajo el mismo origen que la web mediante un proxy o una regla de reescritura. Cuando las rutas estén disponibles, cambia `apiBase` en `public/store-api.js` de `""` a `"/api/store"`. Los nombres que siguen son rutas relativas a esa base. El adaptador envía JSON y utiliza la cookie de sesión del mismo origen. Los ID deben llegar como cadenas, los importes en pesos mexicanos y las fechas como ISO 8601 con zona horaria.
+Sirve la API bajo el mismo origen que la web mediante un proxy o una regla de reescritura. Cuando las rutas estén disponibles, cambia `apiBase` en `public/js/store-api.js` de `""` a `"/api/store"`. Los nombres que siguen son rutas relativas a esa base. El adaptador envía JSON y utiliza la cookie de sesión del mismo origen. Los ID deben llegar como cadenas, los importes en pesos mexicanos y las fechas como ISO 8601 con zona horaria.
 
 ## Cuenta y recuperación
 
@@ -60,7 +60,7 @@ La API debe autenticar al cliente con la sesión y verificar el origen de las op
 
 ## Checkout con pedidos reales
 
-`POST /checkout-sessions` recibe `Idempotency-Key`, la cookie y `{ "items": [{ "id": 1, "qty": 1, "size": 26 }] }`. Devuelve `200 { "url": "https://checkout.stripe.com/..." }`. Usa `401` si falta sesión y `422` si falta un domicilio válido. El catálogo de la web aún envía el ID de `public/products.js`. Mapea ese ID y la talla al producto vendible de MariaDB antes de cotizar.
+`POST /checkout-sessions` recibe `Idempotency-Key`, la cookie y `{ "items": [{ "id": 1, "qty": 1, "size": 26 }] }`. Devuelve `200 { "url": "https://checkout.stripe.com/..." }`. Usa `401` si falta sesión y `422` si falta un domicilio válido. El catálogo de la web aún envía el ID de `public/js/products.js`. Mapea ese ID y la talla al producto vendible de MariaDB antes de cotizar.
 
 El servidor debe resolver el domicilio desde la cuenta, calcular precios y validar existencias, y asociar una sesión de Stripe a un pedido pendiente en `Orders`, `Order_Items` y `Payments`. Conserva la clave para reutilizar la sesión en los reintentos. Tras el pago, redirige a `orders.html?pedido=41` con el ID del pedido. Confirma el pago mediante el webhook verificado de Stripe con procesamiento idempotente. El navegador solo muestra el estado que regresa la API. [Guía de Stripe Checkout](https://docs.stripe.com/checkout/fulfillment)
 

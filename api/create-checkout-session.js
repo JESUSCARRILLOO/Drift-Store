@@ -1,7 +1,7 @@
 const Stripe = require("stripe");
 const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 
-const PRODUCTS = require("../public/products.js");
+const PRODUCTS = require("../public/js/products.js");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
