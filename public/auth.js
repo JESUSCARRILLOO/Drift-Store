@@ -1,18 +1,3 @@
-// Autenticación de demostración: se guarda en el navegador (localStorage),
-// NO es una base de datos real ni segura para producción.
-function getUsers() {
-  return JSON.parse(localStorage.getItem("drift_users") || "[]");
-}
-function saveUsers(users) {
-  localStorage.setItem("drift_users", JSON.stringify(users));
-}
-function getCurrentUser() {
-  return JSON.parse(localStorage.getItem("drift_current_user") || "null");
-}
-function setCurrentUser(user) {
-  localStorage.setItem("drift_current_user", JSON.stringify(user));
-}
-
 const authModal = document.getElementById("auth-modal");
 const accountBtn = document.getElementById("account-btn");
 const accountLabel = document.getElementById("account-label");
@@ -21,24 +6,85 @@ const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
 const loginMsg = document.getElementById("login-msg");
 const registerMsg = document.getElementById("register-msg");
+const loginSubmit = loginForm.querySelector('[type="submit"]');
+const registerSubmit = registerForm.querySelector('[type="submit"]');
 const tabBtns = authModal.querySelectorAll(".tab-btn");
+const authTabs = authModal.querySelector(".auth-tabs");
+const accountMenu = document.getElementById("account-menu");
+const accountGreeting = document.getElementById("account-greeting");
+const signOutButton = document.getElementById("account-sign-out");
+const accountMessage = document.getElementById("account-message");
+const accountIntent = new URLSearchParams(location.search).get("cuenta");
+const accountDestination = { pedidos: "orders.html", pago: "checkout.html" };
+let accountUser = null;
+let accountView = "login";
+let accountUpdate = 0;
 
 function closeAuth() { authModal.close(); }
 
-function updateAccountLabel() {
-  const user = getCurrentUser();
-  accountLabel.textContent = user ? `Hola, ${user.name}` : "Cuenta";
+function setAccountUser(user) {
+  accountUser = user;
+  const name = user?.firstName || user?.name || "";
+  const label = name ? `Hola, ${name}` : "Cuenta";
+  accountLabel.textContent = label;
+  accountGreeting.textContent = label;
 }
 
-accountBtn.addEventListener("click", () => {
-  const user = getCurrentUser();
-  if (user) {
-    if (confirm(`¿Cerrar sesión de ${user.name}?`)) {
-      localStorage.removeItem("drift_current_user");
-      updateAccountLabel();
+function showAccountView(view) {
+  accountView = view;
+  for (const tab of tabBtns) {
+    const active = tab.dataset.tab === view;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-pressed", String(active));
+  }
+  authModal.classList.toggle("auth-register", view === "register");
+  authTabs.hidden = view === "account";
+  loginForm.classList.toggle("hidden", view !== "login");
+  registerForm.classList.toggle("hidden", view !== "register");
+  accountMenu.classList.toggle("hidden", view !== "account");
+  authModal.scrollTop = 0;
+}
+
+function openAccount() {
+  showAccountView(accountUser ? "account" : "login");
+  if (!authModal.open) authModal.showModal();
+  if (accountUser) accountMenu.querySelector("a").focus();
+}
+
+function finishSignIn(user) {
+  accountUpdate++;
+  setAccountUser(user);
+  closeAuth();
+  if (Object.hasOwn(accountDestination, accountIntent)) location.assign(accountDestination[accountIntent]);
+}
+
+async function refreshAccount() {
+  const update = ++accountUpdate;
+  try {
+    const user = await driftStore.session();
+    if (update !== accountUpdate) return;
+    setAccountUser(user);
+    if (authModal.open && (accountView === "account") !== Boolean(accountUser)) openAccount();
+  } catch {
+    if (update === accountUpdate && authModal.open) {
+      loginMsg.textContent = "No se pudo comprobar tu sesión. Intenta de nuevo.";
     }
-  } else {
-    authModal.showModal();
+  }
+}
+
+accountBtn.addEventListener("click", openAccount);
+signOutButton.addEventListener("click", async () => {
+  signOutButton.disabled = true;
+  accountMessage.textContent = "";
+  try {
+    await driftStore.signOut();
+    accountUpdate++;
+    setAccountUser(null);
+    closeAuth();
+  } catch {
+    accountMessage.textContent = "No se pudo cerrar la sesión. Intenta de nuevo.";
+  } finally {
+    signOutButton.disabled = false;
   }
 });
 
@@ -52,21 +98,13 @@ authModal.addEventListener("click", event => {
   }
 });
 
-tabBtns.forEach(btn => {
-  btn.addEventListener("click", () => {
-    const isRegister = btn.dataset.tab === "register";
-    tabBtns.forEach(tab => {
-      tab.classList.toggle("active", tab === btn);
-      tab.setAttribute("aria-pressed", String(tab === btn));
-    });
-    authModal.classList.toggle("auth-register", isRegister);
-    loginForm.classList.toggle("hidden", isRegister);
-    registerForm.classList.toggle("hidden", !isRegister);
-    authModal.scrollTop = 0;
-  });
-});
+for (const tab of tabBtns) {
+  tab.addEventListener("click", () => showAccountView(tab.dataset.tab));
+}
 
-registerForm.addEventListener("submit", e => {
+document.getElementById("register-demo-note").hidden = !driftStore.isDemo;
+
+registerForm.addEventListener("submit", async e => {
   e.preventDefault();
   registerMsg.textContent = "";
   const fields = new FormData(registerForm);
@@ -103,37 +141,54 @@ registerForm.addEventListener("submit", e => {
     return;
   }
 
-  const users = getUsers();
-  if (users.some(u => u.email === email)) {
-    registerMsg.textContent = "Ya existe una cuenta con ese correo.";
-    return;
+  if (registerSubmit.disabled) return;
+  registerSubmit.disabled = true;
+  try {
+    const user = await driftStore.register({ firstName, lastName, email, password, phone: "+52" + phone, shippingAddress });
+    registerForm.reset();
+    finishSignIn(user);
+  } catch (error) {
+    registerMsg.textContent = error.status === 409 && driftStore.isDemo
+      ? "Ya existe una cuenta de prueba con ese correo."
+      : "No se pudo crear la cuenta. Revisa los datos e intenta de nuevo.";
+  } finally {
+    registerSubmit.disabled = false;
   }
-  const profile = { name: firstName + " " + lastName, firstName, lastName, email, phone: "+52" + phone, shippingAddress };
-  users.push({ ...profile, password });
-  saveUsers(users);
-  setCurrentUser(profile);
-  registerForm.reset();
-  updateAccountLabel();
-  registerMsg.textContent = "";
-  closeAuth();
 });
 
-loginForm.addEventListener("submit", e => {
+loginForm.addEventListener("submit", async e => {
   e.preventDefault();
-  const email = document.getElementById("login-email").value.trim().toLowerCase();
-  const password = document.getElementById("login-password").value;
-
-  const users = getUsers();
-  const user = users.find(u => u.email === email && u.password === password);
-  if (!user) {
-    loginMsg.textContent = "Correo o contraseña incorrectos.";
-    return;
-  }
-  const { name, firstName, lastName, phone, shippingAddress } = user;
-  setCurrentUser({ name, firstName, lastName, email: user.email, phone, shippingAddress });
-  updateAccountLabel();
   loginMsg.textContent = "";
-  closeAuth();
+  const fields = new FormData(loginForm);
+  const email = fields.get("login-email").trim().toLowerCase();
+  const password = fields.get("login-password");
+  if (loginSubmit.disabled) return;
+  loginSubmit.disabled = true;
+  try {
+    const user = await driftStore.signIn({ email, password });
+    loginForm.reset();
+    finishSignIn(user);
+  } catch (error) {
+    loginMsg.textContent = error.status === 401
+      ? "Correo o contraseña incorrectos."
+      : "No se pudo iniciar sesión. Intenta de nuevo.";
+  } finally {
+    loginSubmit.disabled = false;
+  }
 });
 
-updateAccountLabel();
+loginSubmit.disabled = false;
+registerSubmit.disabled = false;
+refreshAccount().then(() => {
+  if (accountUser && Object.hasOwn(accountDestination, accountIntent)) {
+    location.assign(accountDestination[accountIntent]);
+  } else if (Object.hasOwn(accountDestination, accountIntent) || accountIntent === "entrar") {
+    openAccount();
+  }
+});
+window.addEventListener("storage", event => {
+  if (driftStore.isDemo && event.key === "drift_current_user") refreshAccount();
+});
+window.addEventListener("pageshow", event => {
+  if (event.persisted) refreshAccount();
+});

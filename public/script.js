@@ -7,7 +7,12 @@ const mainNav = document.getElementById("main-nav");
 const categoryFilter = document.getElementById("category-filter");
 const initialParams = new URLSearchParams(window.location.search);
 const initialCategory = initialParams.get("category");
-const sectionCategory = categoryFilter && ["hombre", "mujer"].includes(initialCategory) ? initialCategory : "";
+const initialBrand = initialParams.get("brand")?.trim().toLocaleLowerCase("es");
+const sectionBrand = categoryFilter && initialBrand && typeof PRODUCTS !== "undefined"
+  ? PRODUCTS.find(product => product.brand?.toLocaleLowerCase("es") === initialBrand)?.brand || ""
+  : "";
+const saleSection = Boolean(categoryFilter && !sectionBrand && initialParams.get("filter") === "sale");
+const sectionCategory = !sectionBrand && !saleSection && categoryFilter && ["hombre", "mujer"].includes(initialCategory) ? initialCategory : "";
 const brandFilter = document.getElementById("brand-filter");
 const sizeFilter = document.getElementById("size-filter");
 const availabilityFilter = document.getElementById("availability-filter");
@@ -26,7 +31,9 @@ function setActiveNav() {
   let activeHref = "index.html";
 
   if (page === "catalog.html") {
-    if (sectionCategory) activeHref = `catalog.html?category=${sectionCategory}`;
+    if (sectionBrand) activeHref = "brands.html";
+    else if (saleSection) activeHref = "catalog.html?filter=sale";
+    else if (sectionCategory) activeHref = `catalog.html?category=${sectionCategory}`;
     else if (params.get("brand")) activeHref = "brands.html";
     else if (params.get("filter") === "sale") activeHref = "catalog.html?filter=sale";
     else if (params.get("category") === "hombre") activeHref = "catalog.html?category=hombre";
@@ -113,13 +120,20 @@ function renderProducts(list) {
     const image = card.querySelector(".card-swatch");
     image.src = p.image;
     image.alt = p.name;
-    if (!p.onSale) card.querySelector(".sale-badge").remove();
+    const saleBadge = card.querySelector(".sale-badge");
+    if (!p.onSale) saleBadge.remove();
+    const hasDiscount = p.onSale && Number.isFinite(p.price) && p.price >= 0
+      && Number.isFinite(p.originalPrice) && p.originalPrice > p.price;
+    if (hasDiscount) {
+      const discount = Math.floor((p.originalPrice - p.price) * 100 / p.originalPrice);
+      if (discount > 0) saleBadge.textContent = `−${discount} %`;
+    }
 
     card.querySelector(".brand-tag").textContent = p.brand;
     card.querySelector("h4").textContent = p.name;
     card.querySelector(".price").textContent = formatMXN(p.price);
     const originalPrice = card.querySelector(".original-price");
-    if (p.onSale && p.originalPrice) {
+    if (hasDiscount) {
       originalPrice.textContent = formatMXN(p.originalPrice);
     } else {
       originalPrice.previousSibling.remove();
@@ -131,7 +145,7 @@ function renderProducts(list) {
     favoriteButton.setAttribute("aria-label", `${favorite ? "Quitar de favoritos" : "Añadir a favoritos"}: ${p.name}`);
     favoriteButton.setAttribute("aria-pressed", String(favorite));
     favoriteButton.textContent = favorite ? "♥" : "♡";
-    card.querySelector(".add-btn").dataset.id = p.id;
+    card.querySelector(".add-btn").href = card.querySelector(".card-link").href;
     grid.appendChild(card);
   });
 }
@@ -203,7 +217,7 @@ function updateCatalog() {
 
   if (activeFilters.favorites) list = list.filter(product => isFavorite(product.id));
   const sortedProducts = sortProducts(list, sortSelect?.value || "featured");
-  const hasFilters = Boolean((activeFilters.category && !sectionCategory) || activeFilters.brand || activeFilters.size || activeFilters.availability || activeFilters.query || activeFilters.favorites);
+  const hasFilters = Boolean((activeFilters.category && !sectionCategory) || (!sectionBrand && activeFilters.brand) || activeFilters.size || (!saleSection && activeFilters.availability) || activeFilters.query || activeFilters.favorites);
   renderProducts(sortedProducts);
   if (catalogCount) catalogCount.textContent = `${sortedProducts.length} ${sortedProducts.length === 1 ? "producto" : "productos"}`;
   syncCatalogUrl();
@@ -216,16 +230,17 @@ function updateCatalog() {
 
 function applyFilter(type, value) {
   if (type === "all") {
-    activeFilters = { category: sectionCategory, brand: "", size: "", availability: "", query: "", favorites: false };
+    activeFilters = { category: sectionCategory, brand: sectionBrand, size: "", availability: saleSection ? "sale" : "", query: "", favorites: false };
     if (categoryFilter) categoryFilter.value = sectionCategory;
     if (brandFilter) brandFilter.value = "";
     if (sizeFilter) sizeFilter.value = "";
-    if (availabilityFilter) availabilityFilter.value = "";
+    if (availabilityFilter) availabilityFilter.value = activeFilters.availability;
+    if (saleSection && sortSelect) sortSelect.value = "featured";
     if (searchInput) searchInput.value = "";
   } else if (type === "category" && !sectionCategory) {
     activeFilters.category = value || "";
     if (categoryFilter) categoryFilter.value = activeFilters.category;
-  } else if (type === "brand") {
+  } else if (type === "brand" && !sectionBrand) {
     activeFilters.brand = value || "";
     if (brandFilter) brandFilter.value = activeFilters.brand;
   } else if (type === "sale") {
@@ -238,11 +253,10 @@ function applyFilter(type, value) {
 }
 
 function populateBrands() {
-  if (!brandFilter) return;
+  if (!brandFilter || sectionBrand) return;
   while (brandFilter.options.length > 1) brandFilter.remove(1);
-  const sectionProducts = sectionCategory
-    ? productSource.filter(product => product.category === sectionCategory)
-    : productSource;
+  const sectionProducts = productSource.filter(product =>
+    (!sectionCategory || product.category === sectionCategory) && (!saleSection || product.onSale));
   const brands = [...new Set(sectionProducts.map(product => product.brand).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, "es"));
   brands.forEach(brand => {
@@ -262,6 +276,8 @@ function populateSizes() {
   const sizes = new Set();
   for (const product of productSource) {
     if (sectionCategory && product.category !== sectionCategory) continue;
+    if (sectionBrand && product.brand !== sectionBrand) continue;
+    if (saleSection && !product.onSale) continue;
     if (!Array.isArray(product.sizes)) continue;
     product.sizes.forEach(size => sizes.add(String(size)));
   }
@@ -452,7 +468,7 @@ if (categoryFilter && !sectionCategory) categoryFilter.addEventListener("change"
   activeFilters.category = categoryFilter.value;
   updateCatalog();
 });
-if (brandFilter) brandFilter.addEventListener("change", () => {
+if (brandFilter && !sectionBrand) brandFilter.addEventListener("change", () => {
   activeFilters.brand = brandFilter.value;
   updateCatalog();
 });
@@ -466,15 +482,47 @@ if (availabilityFilter) availabilityFilter.addEventListener("change", () => {
 });
 if (sortSelect) sortSelect.addEventListener("change", updateCatalog);
 
-if (sectionCategory) {
+if (sectionBrand) {
+  const title = document.getElementById("catalog-title");
+  title.textContent = sectionBrand.toLocaleUpperCase("es");
+  document.title = `${title.textContent} - DRIFT Sneakers`;
+  brandFilter.closest(".filter-control").classList.add("hidden");
+  brandFilter.disabled = true;
+  document.body.classList.add("catalog-brand-page");
+  searchInput?.form?.addEventListener("submit", event => event.preventDefault());
+} else if (saleSection) {
+  const title = document.getElementById("catalog-title");
+  title.textContent = "Ofertas";
+  document.title = "Ofertas - DRIFT Sneakers";
+  document.body.classList.add("catalog-category-page", "catalog-sale-page");
+  availabilityFilter.closest(".filter-control").classList.add("hidden");
+  availabilityFilter.disabled = true;
+  searchInput?.form?.addEventListener("submit", event => event.preventDefault());
+  const media = document.querySelector(".catalog-category-media");
+  const photo = media.querySelector(".catalog-category-photo");
+  const label = document.querySelector(".catalog-banner-label");
+  label.textContent = "Rebajas";
+  label.hidden = false;
+  photo.width = 1024;
+  photo.height = 1024;
+  photo.src = "images/drift-ofertas-adidas-samba.jpg";
+  photo.alt = "Tenis adidas Samba OG en tonos arena y crema";
+  media.hidden = false;
+} else if (sectionCategory) {
   const isMensSection = sectionCategory === "hombre";
   const title = document.getElementById("catalog-title");
   const cover = title.closest(".catalog-intro");
   const media = cover.querySelector(".catalog-category-media");
   const photo = media.querySelector(".catalog-category-photo");
-  title.textContent = isMensSection ? "Hombre" : "Mujer";
+  const label = cover.querySelector(".catalog-banner-label");
+  label.textContent = isMensSection ? "Hombre" : "Mujer";
+  label.hidden = false;
+  photo.width = 1448;
+  photo.height = 1086;
+  title.textContent = isMensSection ? "La calle es tuya" : "Marca tu paso";
   cover.dataset.category = sectionCategory;
-  photo.src = isMensSection ? "images/drift-home-campaign-1.jpg" : "images/drift-home-campaign-2.jpg";
+  photo.src = isMensSection ? "images/drift-brand-vans.webp" : "images/drift-brand-asics.webp";
+  photo.alt = isMensSection ? "Un joven con tenis Vans negros en un parque de skate" : "Una joven corre con tenis ASICS plateados en un parque urbano";
   media.hidden = false;
   document.title = `${title.textContent} - DRIFT Sneakers`;
   categoryFilter.closest(".filter-control").classList.add("hidden");
@@ -485,7 +533,7 @@ if (sectionCategory) {
 
 setActiveNav();
 activeFilters.category = initialParams.get("category") || "";
-activeFilters.brand = initialParams.get("brand") || "";
+activeFilters.brand = sectionBrand || initialParams.get("brand") || "";
 if (sizeFilter) activeFilters.size = initialParams.get("size") || "";
 activeFilters.query = initialParams.get("q") || "";
 if (initialParams.get("filter") === "sale") activeFilters.availability = "sale";
@@ -499,14 +547,6 @@ populateBrandDirectory();
 updateCatalog();
 
 if (grid) grid.addEventListener("click", e => {
-  const addBtn = e.target.closest(".add-btn");
-  if (addBtn) {
-    addToCart(addBtn.dataset.id, 1);
-    renderCart();
-    openCart();
-    return;
-  }
-
   const favBtn = e.target.closest(".fav-btn");
   if (favBtn) {
     toggleFavorite(favBtn.dataset.id);

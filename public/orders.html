@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mis pedidos · DRIFT</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="account.css">
+</head>
+<body>
+  <header class="account-header">
+    <a class="logo" href="index.html" aria-label="DRIFT, inicio">DRIFT<span class="logo-mark" aria-hidden="true">.</span></a>
+    <a class="service-link" href="catalog.html">Volver al catálogo</a>
+  </header>
+  <main class="service-main orders-main">
+    <h1>Mis pedidos</h1>
+    <p class="service-message" id="orders-status" role="status">Cargando tus pedidos…</p>
+    <div class="service-card" id="orders-guest" hidden>
+      <p>Inicia sesión para ver tus pedidos.</p>
+      <a class="btn-primary service-action" href="index.html?cuenta=pedidos">Iniciar sesión</a>
+    </div>
+    <button class="account-sign-out service-action" id="orders-retry" type="button" hidden>Volver a intentar</button>
+    <div id="orders-content" hidden>
+      <div class="demo-options" id="orders-demo-tools" hidden>
+        <p id="orders-demo-note"></p>
+        <button class="account-sign-out" id="orders-demo-create" type="button">Cargar pedido de prueba</button>
+      </div>
+      <p class="service-card" id="orders-empty" hidden>Aún no tienes pedidos.</p>
+      <div class="orders-list" id="orders-list"></div>
+    </div>
+  </main>
+
+  <template id="order-template">
+    <details class="service-card order-card">
+      <summary class="order-summary">
+        <span><strong data-order-number></strong><time data-order-date></time></span>
+        <span><span class="order-status-pill" data-order-status></span><strong data-order-total></strong></span>
+      </summary>
+      <div class="order-detail">
+        <section>
+          <h2>Pares del pedido</h2>
+          <ul class="order-lines" data-order-items></ul>
+        </section>
+        <section>
+          <h2>Envíos</h2>
+          <p data-order-no-shipments hidden>El envío aún no está registrado.</p>
+          <ul class="order-lines order-records" data-order-shipments></ul>
+        </section>
+        <section>
+          <h2>Devoluciones</h2>
+          <p data-order-no-returns hidden>Sin devoluciones solicitadas.</p>
+          <ul class="order-lines order-records" data-order-returns></ul>
+          <button class="btn-primary service-action" type="button" data-order-return hidden>Solicitar devolución</button>
+        </section>
+      </div>
+    </details>
+  </template>
+  <template id="return-item-template">
+    <div class="return-item">
+      <p data-return-name></p>
+      <label>Cantidad<input type="number" min="0" step="1" value="0" required data-return-quantity></label>
+      <label>Estado del par
+        <select required disabled data-return-condition>
+          <option value="">Selecciona una opción</option>
+          <option value="unopened">Sin abrir</option>
+          <option value="like_new">Como nuevo</option>
+          <option value="worn">Usado</option>
+          <option value="damaged">Dañado</option>
+          <option value="defective">Defectuoso</option>
+        </select>
+      </label>
+    </div>
+  </template>
+
+  <dialog id="return-dialog" class="auth-modal service-dialog" aria-labelledby="return-title">
+    <button class="service-close" id="return-close" type="button" aria-label="Cerrar devolución">×</button>
+    <h2 id="return-title">Solicitar devolución</h2>
+    <form id="return-form" class="auth-form" method="post">
+      <p id="return-order"></p>
+      <fieldset>
+        <legend>Pares a devolver</legend>
+        <div id="return-items"></div>
+      </fieldset>
+      <label>Motivo de la devolución<textarea name="reason" rows="3" maxlength="255" required></textarea></label>
+      <p class="auth-msg" id="return-status" role="status"></p>
+      <button type="submit" class="btn-primary">Enviar solicitud</button>
+    </form>
+  </dialog>
+
+  <script src="store-demo.js" defer></script>
+  <script src="store-api.js" defer></script>
+  <script src="orders.js" defer></script>
+</body>
+</html>
