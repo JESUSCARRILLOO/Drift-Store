@@ -1,6 +1,6 @@
 # Conectar Drift Store a la API Python
 
-La web arranca en modo de demostración. Para probarla, sirve la carpeta `public/` por HTTP en `localhost`, crea una cuenta con datos ficticios y abre **Cuenta → Mis pedidos → Cargar pedido de prueba**. La recuperación muestra su enlace en la misma pestaña. Los datos de demostración se quedan en el navegador y se ignoran al activar la API.
+La web arranca en modo de demostración. Para probarla, sirve la carpeta `public/` por HTTP en `localhost`, crea una cuenta con datos ficticios y abre **Cuenta → Mis pedidos → Mostrar pedido**. La recuperación muestra su enlace en la misma pestaña. Los datos de demostración se quedan en el navegador y se ignoran al activar la API.
 
 ## Activar la conexión
 
@@ -64,4 +64,4 @@ La API debe autenticar al cliente con la sesión y verificar el origen de las op
 
 El servidor debe resolver el domicilio desde la cuenta, calcular precios y validar existencias, y asociar una sesión de Stripe a un pedido pendiente en `Orders`, `Order_Items` y `Payments`. Conserva la clave para reutilizar la sesión en los reintentos. Tras el pago, redirige a `orders.html?pedido=41` con el ID del pedido. Confirma el pago mediante el webhook verificado de Stripe con procesamiento idempotente. El navegador solo muestra el estado que regresa la API. [Guía de Stripe Checkout](https://docs.stripe.com/checkout/fulfillment)
 
-El formulario actual habilita el pago para compras superiores a $999 mientras está pendiente la tarifa de envío para compras de menor importe. En modo de prueba del frontend, el checkout usa el endpoint Stripe original y **Cargar pedido de prueba** crea un ejemplo independiente de cualquier cobro.
+El formulario actual habilita el pago para compras superiores a $999 mientras está pendiente la tarifa de envío para compras de menor importe. En modo de prueba del frontend, el checkout usa el endpoint Stripe original y **Mostrar pedido** crea un ejemplo independiente de cualquier cobro.

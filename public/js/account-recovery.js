@@ -11,7 +11,7 @@ let recoveryToken = "";
 
 if (driftStore.isDemo) {
   document.getElementById("recovery-instructions").textContent =
-    "Usa el correo de tu cuenta de prueba. El enlace se mostrará aquí para simular la recuperación.";
+    "Escribe el correo de tu cuenta. El enlace de recuperación se mostrará aquí.";
 }
 
 function showRecoveryStep() {
@@ -38,10 +38,10 @@ requestForm.addEventListener("submit", async event => {
     if (driftStore.isDemo && result?.previewUrl) {
       previewLink.href = result.previewUrl;
       previewLink.hidden = false;
-      recoveryStatus.textContent = "Enlace de prueba generado.";
+      recoveryStatus.textContent = "Enlace de recuperación generado.";
     } else {
       recoveryStatus.textContent = driftStore.isDemo
-        ? "Registra una cuenta de prueba en este navegador para generar un enlace."
+        ? "Registra una cuenta en este navegador para solicitar un enlace."
         : "Si el correo está registrado, recibirás un enlace de recuperación.";
     }
   } catch {

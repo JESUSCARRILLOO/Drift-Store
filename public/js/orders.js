@@ -5,7 +5,6 @@ const ordersList = document.getElementById("orders-list");
 const emptyOrders = document.getElementById("orders-empty");
 const retryOrders = document.getElementById("orders-retry");
 const demoTools = document.getElementById("orders-demo-tools");
-const demoNote = document.getElementById("orders-demo-note");
 const createDemo = document.getElementById("orders-demo-create");
 const orderTemplate = document.getElementById("order-template");
 const returnItemTemplate = document.getElementById("return-item-template");
@@ -35,6 +34,10 @@ function statusLabel(status) {
   return statusLabels.get(status) || "Estado por confirmar";
 }
 
+function displayReference(reference) {
+  return driftStore.isDemo ? reference.replace(/(^|-)DEMO-/g, "$1") : reference;
+}
+
 function lineText(item, quantity = item.quantity) {
   return `${item.name} · Talla ${item.size} MX · Cantidad ${quantity}`;
 }
@@ -59,9 +62,12 @@ function renderPackageItems(parent, order, lines) {
 
 function renderShipment(parent, order, shipment) {
   const row = document.createElement("li");
-  appendText(row, "strong", [shipment.carrier, statusLabel(shipment.status)].filter(Boolean).join(" · "));
+  const carrier = driftStore.isDemo && shipment.carrier === "Paquetería de ejemplo"
+    ? "Paquetería"
+    : shipment.carrier;
+  appendText(row, "strong", [carrier, statusLabel(shipment.status)].filter(Boolean).join(" · "));
   if (shipment.trackingNumber) {
-    const tracking = `Guía ${shipment.trackingNumber}`;
+    const tracking = `Guía ${displayReference(shipment.trackingNumber)}`;
     const url = URL.canParse(shipment.trackingUrl) ? new URL(shipment.trackingUrl) : null;
     if (url?.protocol === "https:") {
       const link = appendText(row, "a", tracking);
@@ -77,7 +83,7 @@ function renderShipment(parent, order, shipment) {
 
 function renderReturn(parent, order, record) {
   const row = document.createElement("li");
-  appendText(row, "strong", `${record.number} · ${statusLabel(record.status)}`);
+  appendText(row, "strong", `${displayReference(record.number)} · ${statusLabel(record.status)}`);
   renderPackageItems(row, order, record.items);
   parent.append(row);
 }
@@ -91,7 +97,7 @@ function renderOrders(orders, openId) {
     const card = orderTemplate.content.firstElementChild.cloneNode(true);
     card.open = order.id === pickedId;
     card.dataset.orderId = order.id;
-    card.querySelector("[data-order-number]").textContent = order.number;
+    card.querySelector("[data-order-number]").textContent = displayReference(order.number);
     const date = card.querySelector("[data-order-date]");
     date.dateTime = order.createdAt;
     date.textContent = dateFormat.format(new Date(order.createdAt));
@@ -112,7 +118,6 @@ function renderOrders(orders, openId) {
     if (!button.hidden) button.addEventListener("click", () => openReturnForm(order));
     ordersList.append(card);
   }
-  demoNote.textContent = "Modo de prueba. Los pedidos de ejemplo se guardan en este navegador.";
   createDemo.hidden = orders.some(order => order.id === "demo");
 }
 
@@ -156,7 +161,7 @@ async function loadOrders() {
 
 function openReturnForm(order) {
   activeReturn = order.id;
-  returnOrderLabel.textContent = `Pedido ${order.number}`;
+  returnOrderLabel.textContent = `Pedido ${displayReference(order.number)}`;
   returnStatus.textContent = "";
   returnForm.reset();
   returnItems.replaceChildren();
@@ -182,7 +187,7 @@ createDemo.addEventListener("click", () => {
     ordersList.querySelector("summary").focus();
   } catch (error) {
     if (error.status === 401) showGuest();
-    else ordersStatus.textContent = "No se pudo cargar el pedido de prueba.";
+    else ordersStatus.textContent = "No se pudo mostrar el pedido.";
   }
 });
 document.getElementById("return-close").addEventListener("click", () => {

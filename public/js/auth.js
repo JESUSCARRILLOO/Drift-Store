@@ -149,7 +149,7 @@ registerForm.addEventListener("submit", async e => {
     finishSignIn(user);
   } catch (error) {
     registerMsg.textContent = error.status === 409 && driftStore.isDemo
-      ? "Ya existe una cuenta de prueba con ese correo."
+      ? "Ya existe una cuenta con ese correo."
       : "No se pudo crear la cuenta. Revisa los datos e intenta de nuevo.";
   } finally {
     registerSubmit.disabled = false;

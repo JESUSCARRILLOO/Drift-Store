@@ -138,6 +138,14 @@
 </aside>
 <div id="cart-overlay" class="cart-overlay"></div>
 
+<template id="favorites-empty-template">
+  <div class="catalog-empty">
+    <h2>Todavía no tienes favoritos</h2>
+    <p>Guarda los pares que te gusten tocando el corazón de cada producto.</p>
+    <a class="btn-primary" href="catalog.html">Explorar sneakers</a>
+  </div>
+</template>
+
 <template id="product-card-template">
   <div class="card">
     <a class="card-link">
@@ -254,7 +262,7 @@
         </label>
       </div>
     </fieldset>
-    <p id="register-demo-note" class="auth-note" hidden>Registro de prueba. Usa datos ficticios, ya que se guardan en este navegador.</p>
+    <p id="register-demo-note" class="auth-note" hidden>Los datos de tu cuenta se guardan en este navegador.</p>
     <p id="register-msg" class="auth-msg" role="status"></p>
     <button type="submit" class="btn-primary" disabled>Crear cuenta</button>
   </form>

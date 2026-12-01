@@ -80,7 +80,7 @@ const PRODUCTS = [
     description: "El sneaker más clásico de todos los tiempos, sencillo y versátil.",
     sizes: [22,23,24,25,26,27] },
 
-  { id: 7, name: "Adidas Superstar Hombre", brand: "adidas", category: "hombre", price: 2299.00,
+  { id: 7, name: "Adidas Superstar Hombre", brand: "Adidas", category: "hombre", price: 2299.00,
     image: "images/Adidas-Superstar-Hombre.jpg",
     images: [
       "images/Adidas-Superstar-Hombre.jpg",
@@ -132,13 +132,13 @@ const PRODUCTS = [
     description: "Silueta inspirada en el basquetbol universitario, con parte superior de piel y suela de goma.",
     sizes: [25,26,27,28,29,30] },
 
-  { id: 12, name: "adidas Superstar Hombre", brand: "adidas", category: "hombre", price: 2299.00,
+  { id: 12, name: "Adidas Superstar Hombre", brand: "Adidas", category: "hombre", price: 2299.00,
     image: "images/Adidas-Superstar-Hombre-Dpstreet.jpg",
     images: dpstreetGallery("Adidas-Superstar-Hombre-Dpstreet", 7),
     description: "Un clásico urbano con puntera shell toe, las tres franjas y suela de goma.",
     sizes: [25,26,27,28,29,30] },
 
-  { id: 13, name: "adidas Samba OG Hombre", brand: "adidas", category: "hombre", price: 1899.00, onSale: true, originalPrice: 2299.00,
+  { id: 13, name: "Adidas Samba OG Hombre", brand: "Adidas", category: "hombre", price: 1899.00, onSale: true, originalPrice: 2299.00,
     image: "images/Adidas-Samba-OG-Hombre-Dpstreet.jpg",
     images: dpstreetGallery("Adidas-Samba-OG-Hombre-Dpstreet", 7),
     description: "Silueta clásica de inspiración futbolera con perfil bajo y suela gum para uso urbano.",
@@ -192,13 +192,13 @@ const PRODUCTS = [
     description: "Silueta icónica de piel con amortiguación Nike Air y suela de goma para acompañar el uso diario.",
     sizes: [22,23,24,25,26] },
 
-  { id: 22, isNewArrival: true, name: "adidas Samba OG Mujer", brand: "adidas", category: "mujer", price: 2399.00,
+  { id: 22, isNewArrival: true, name: "Adidas Samba OG Mujer", brand: "Adidas", category: "mujer", price: 2399.00,
     image: "images/Adidas-Samba-OG-Mujer-Dpstreet.jpg",
     images: dpstreetGallery("Adidas-Samba-OG-Mujer-Dpstreet", 7),
     description: "Un icono de inspiración futbolera con exterior de piel, detalles de gamuza y suela de caucho natural.",
     sizes: [22,23,24,25,26] },
 
-  { id: 23, name: "adidas Superstar II Mujer", brand: "adidas", category: "mujer", price: 1799.00, onSale: true, originalPrice: 2299.00,
+  { id: 23, name: "Adidas Superstar II Mujer", brand: "Adidas", category: "mujer", price: 1799.00, onSale: true, originalPrice: 2299.00,
     image: "images/Adidas-Superstar-II-Mujer-Dpstreet.jpg",
     images: dpstreetGallery("Adidas-Superstar-II-Mujer-Dpstreet", 7),
     description: "La clásica punta shell toe y su silueta renovada llevan un referente del basquetbol al estilo urbano.",

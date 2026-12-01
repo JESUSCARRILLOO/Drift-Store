@@ -1,5 +1,6 @@
 const grid = document.getElementById("product-grid");
 const productCardTemplate = document.getElementById("product-card-template");
+const favoritesEmptyTemplate = document.getElementById("favorites-empty-template");
 const searchInput = document.getElementById("search-input");
 const filterInfo = document.getElementById("filter-info");
 const menuToggle = document.getElementById("menu-toggle");
@@ -8,11 +9,12 @@ const categoryFilter = document.getElementById("category-filter");
 const initialParams = new URLSearchParams(window.location.search);
 const initialCategory = initialParams.get("category");
 const initialBrand = initialParams.get("brand")?.trim().toLocaleLowerCase("es");
-const sectionBrand = categoryFilter && initialBrand && typeof PRODUCTS !== "undefined"
+const favoritesSection = Boolean(favoritesEmptyTemplate && initialParams.get("filter") === "favorites");
+const sectionBrand = !favoritesSection && categoryFilter && initialBrand && typeof PRODUCTS !== "undefined"
   ? PRODUCTS.find(product => product.brand?.toLocaleLowerCase("es") === initialBrand)?.brand || ""
   : "";
 const saleSection = Boolean(categoryFilter && !sectionBrand && initialParams.get("filter") === "sale");
-const sectionCategory = !sectionBrand && !saleSection && categoryFilter && ["hombre", "mujer"].includes(initialCategory) ? initialCategory : "";
+const sectionCategory = !favoritesSection && !sectionBrand && !saleSection && categoryFilter && ["hombre", "mujer"].includes(initialCategory) ? initialCategory : "";
 const brandFilter = document.getElementById("brand-filter");
 const sizeFilter = document.getElementById("size-filter");
 const availabilityFilter = document.getElementById("availability-filter");
@@ -49,7 +51,9 @@ function setActiveNav() {
 
   const links = mainNav.querySelectorAll("a");
   links.forEach(link => link.removeAttribute("aria-current"));
-  const activeLink = [...links].find(link => link.getAttribute("href") === activeHref);
+  const activeLink = favoritesSection
+    ? document.getElementById("fav-filter-btn")
+    : [...links].find(link => link.getAttribute("href") === activeHref);
   if (activeLink) activeLink.setAttribute("aria-current", "page");
 }
 
@@ -58,8 +62,12 @@ function syncCatalogUrl() {
   if (activeFilters.category) params.set("category", activeFilters.category);
   if (activeFilters.brand) params.set("brand", activeFilters.brand);
   if (activeFilters.size) params.set("size", activeFilters.size);
-  if (activeFilters.availability === "sale") params.set("filter", "sale");
-  else if (activeFilters.favorites) params.set("filter", "favorites");
+  if (favoritesSection) {
+    params.set("filter", "favorites");
+    if (activeFilters.availability === "sale") params.set("availability", "sale");
+  } else if (activeFilters.availability === "sale") {
+    params.set("filter", "sale");
+  }
   if (activeFilters.query) params.set("q", activeFilters.query);
 
   const query = params.toString();
@@ -98,16 +106,35 @@ if (menuToggle && mainNav) {
   });
 }
 
-function renderProducts(list) {
+function renderProducts(list, hasSavedProducts = false) {
   if (!grid) return;
   grid.replaceChildren();
   if (list.length === 0) {
-    const message = arrivalHero ? "Por ahora no hay nuevas incorporaciones." : activeFilters.query
-      ? `No encontramos productos para “${activeFilters.query}”. Prueba con otro término o limpia los filtros.`
-      : "No hay productos que coincidan con estos filtros.";
-    const emptyState = document.createElement("p");
-    emptyState.className = "empty-state";
-    emptyState.textContent = message;
+    if (favoritesSection) {
+      const emptyState = favoritesEmptyTemplate.content.firstElementChild.cloneNode(true);
+      if (hasSavedProducts) {
+        emptyState.querySelector("h2").textContent = "Ajusta los filtros para ver tus favoritos";
+        emptyState.querySelector("p").textContent = "Usa «Limpiar búsqueda y filtros» para volver a ver todos tus pares guardados.";
+        emptyState.querySelector("a").hidden = true;
+      }
+      grid.appendChild(emptyState);
+      return;
+    }
+    const emptyState = document.createElement("div");
+    emptyState.className = "catalog-empty";
+    const heading = document.createElement("h2");
+    const message = document.createElement("p");
+
+    if (arrivalHero) {
+      heading.textContent = "Por ahora no hay novedades";
+      message.textContent = "Explora el catálogo para ver los pares disponibles.";
+    } else {
+      heading.textContent = "No encontramos sneakers";
+      message.textContent = activeFilters.query
+        ? `No encontramos pares para “${activeFilters.query}”. Prueba con otra búsqueda o limpia los filtros.`
+        : "Prueba con otros filtros para encontrar más pares.";
+    }
+    emptyState.append(heading, message);
     grid.appendChild(emptyState);
     return;
   }
@@ -205,7 +232,11 @@ function updateCatalog() {
     return;
   }
   const query = activeFilters.query.toLocaleLowerCase("es");
-  let list = productSource.filter(product => {
+  const favoriteIds = favoritesSection ? new Set(getFavorites()) : null;
+  const availableProducts = favoriteIds
+    ? productSource.filter(product => favoriteIds.has(String(product.id)))
+    : productSource;
+  const list = availableProducts.filter(product => {
     const matchesQuery = !query || [product.name, product.brand, product.category]
       .filter(Boolean).some(value => String(value).toLocaleLowerCase("es").includes(query));
     const matchesCategory = !activeFilters.category || product.category === activeFilters.category;
@@ -215,11 +246,13 @@ function updateCatalog() {
     return matchesQuery && matchesCategory && matchesBrand && matchesAvailability && matchesSize;
   });
 
-  if (activeFilters.favorites) list = list.filter(product => isFavorite(product.id));
   const sortedProducts = sortProducts(list, sortSelect?.value || "featured");
-  const hasFilters = Boolean((activeFilters.category && !sectionCategory) || (!sectionBrand && activeFilters.brand) || activeFilters.size || (!saleSection && activeFilters.availability) || activeFilters.query || activeFilters.favorites);
-  renderProducts(sortedProducts);
-  if (catalogCount) catalogCount.textContent = `${sortedProducts.length} ${sortedProducts.length === 1 ? "producto" : "productos"}`;
+  const hasFilters = Boolean((activeFilters.category && !sectionCategory) || (!sectionBrand && activeFilters.brand) || activeFilters.size || (!saleSection && activeFilters.availability) || activeFilters.query);
+  renderProducts(sortedProducts, availableProducts.length > 0);
+  if (catalogCount) {
+    const itemLabel = favoritesSection ? "favorito" : "producto";
+    catalogCount.textContent = `${sortedProducts.length} ${itemLabel}${sortedProducts.length === 1 ? "" : "s"}`;
+  }
   syncCatalogUrl();
 
   if (filterInfo) {
@@ -230,7 +263,7 @@ function updateCatalog() {
 
 function applyFilter(type, value) {
   if (type === "all") {
-    activeFilters = { category: sectionCategory, brand: sectionBrand, size: "", availability: saleSection ? "sale" : "", query: "", favorites: false };
+    activeFilters = { category: sectionCategory, brand: sectionBrand, size: "", availability: saleSection ? "sale" : "", query: "" };
     if (categoryFilter) categoryFilter.value = sectionCategory;
     if (brandFilter) brandFilter.value = "";
     if (sizeFilter) sizeFilter.value = "";
@@ -246,8 +279,6 @@ function applyFilter(type, value) {
   } else if (type === "sale") {
     activeFilters.availability = "sale";
     if (availabilityFilter) availabilityFilter.value = "sale";
-  } else if (type === "favorites") {
-    activeFilters.favorites = true;
   }
   updateCatalog();
 }
@@ -482,7 +513,12 @@ if (availabilityFilter) availabilityFilter.addEventListener("change", () => {
 });
 if (sortSelect) sortSelect.addEventListener("change", updateCatalog);
 
-if (sectionBrand) {
+if (favoritesSection) {
+  document.getElementById("catalog-title").textContent = "Favoritos";
+  document.querySelector(".catalog-intro-description").hidden = true;
+  document.title = "Favoritos - DRIFT Sneakers";
+  searchInput?.form?.addEventListener("submit", event => event.preventDefault());
+} else if (sectionBrand) {
   const title = document.getElementById("catalog-title");
   title.textContent = sectionBrand.toLocaleUpperCase("es");
   document.title = `${title.textContent} - DRIFT Sneakers`;
@@ -506,7 +542,7 @@ if (sectionBrand) {
   photo.width = 1024;
   photo.height = 1024;
   photo.src = "images/drift-ofertas-adidas-samba.jpg";
-  photo.alt = "Tenis adidas Samba OG en tonos arena y crema";
+  photo.alt = "Tenis Adidas Samba OG en tonos arena y crema";
   media.hidden = false;
 } else if (sectionCategory) {
   const isMensSection = sectionCategory === "hombre";
@@ -536,8 +572,9 @@ activeFilters.category = initialParams.get("category") || "";
 activeFilters.brand = sectionBrand || initialParams.get("brand") || "";
 if (sizeFilter) activeFilters.size = initialParams.get("size") || "";
 activeFilters.query = initialParams.get("q") || "";
-if (initialParams.get("filter") === "sale") activeFilters.availability = "sale";
-if (initialParams.get("filter") === "favorites") activeFilters.favorites = true;
+if (initialParams.get("filter") === "sale" || (favoritesSection && initialParams.get("availability") === "sale")) {
+  activeFilters.availability = "sale";
+}
 if (searchInput && !arrivalHero) searchInput.value = activeFilters.query;
 if (categoryFilter) categoryFilter.value = activeFilters.category;
 if (availabilityFilter) availabilityFilter.value = activeFilters.availability;
@@ -552,10 +589,4 @@ if (grid) grid.addEventListener("click", e => {
     toggleFavorite(favBtn.dataset.id);
     updateCatalog();
   }
-});
-
-const favoriteFilterButton = document.getElementById("fav-filter-btn");
-if (favoriteFilterButton && !arrivalHero) favoriteFilterButton.addEventListener("click", () => {
-  activeFilters.favorites = true;
-  updateCatalog();
 });
